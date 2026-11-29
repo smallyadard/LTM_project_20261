@@ -28,3 +28,9 @@ double sim_feeder_tick(const feeder_params_t *f, sim_state_t *s, int now_min) {
     s->feed_count += n;
     return kg;
 }
+
+double sim_feed_now(const feeder_params_t *f, sim_state_t *s) {
+    s->feed_total_kg += f->amount;
+    s->feed_count++;
+    return f->amount;
+}

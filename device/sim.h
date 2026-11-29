@@ -38,14 +38,15 @@ int  sim_aerator_scheduled(const aerator_params_t *a, int minute);
 #define LIME_PH_PER_KG 0.2
 /* Neu pH < pHmin thi phun Wca kg voi: tra ve luong phun (0 neu khong phun). */
 double sim_ph_dose(const ph_params_t *p, double current_ph, sim_state_t *s);
-/* pH sau khi them kg voi (toi da 14). */
+/* pH sau khi phun kg voi (gioi han tren 14). */
 double sim_ph_apply_lime(double ph, double kg);
 
 /* [commit 8] ---- May cho an ---- */
-/* So thoi diem cho an roi vao khoang (prev_min, now_min]. Ho tro qua nua dem (now < prev). */
+/* So lan cho an nam trong (prev_min, now_min], xu ly qua nua dem. */
 int    sim_feeder_due(const feeder_params_t *f, int prev_min, int now_min);
-/* Tinh luong thuc an can cho tu lan kiem tra truoc den now_min va cap nhat tong.
- * Lan goi dau tien chi ghi nho moc thoi gian (tra ve 0). */
+/* Goi dinh ky theo phut hien tai: tra ve kg thuc an da cho trong lan nay (0 neu khong). */
 double sim_feeder_tick(const feeder_params_t *f, sim_state_t *s, int now_min);
+/* [commit 15] Cho an ngay lap tuc (dieu khien truc tiep), khong anh huong lich. */
+double sim_feed_now(const feeder_params_t *f, sim_state_t *s);
 
 #endif
