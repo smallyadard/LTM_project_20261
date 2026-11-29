@@ -6,6 +6,7 @@
 #define PASSWORD_LEN    32
 #define TOKEN_LEN       33   /* 32 ky tu hex + '\0' */
 #define MAX_SCHEDULES   8    /* so khoang gio cua quat / so thoi diem cho an */
+#define APP_ID_LEN      17   /* ID ung dung: 16 ky tu hex + '\0' */
 
 /* ---- Loai thiet bi (chuoi tren day khop ten trong giao thuc) ---- */
 typedef enum {
