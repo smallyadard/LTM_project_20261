@@ -17,6 +17,7 @@ typedef struct {
     tank_t tanks[MAX_TANKS];
     int    count;
     int    next_id;     /* ID ke tiep se cap, khong bao gio tai su dung ID da xoa */
+    char   app_id[APP_ID_LEN];   /* ID ngau nhien cua ung dung nay (sinh lan dau, giu nguyen sau do) */
 } tank_mgr_t;
 
 void tm_init(tank_mgr_t *m);

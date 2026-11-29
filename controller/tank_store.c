@@ -17,6 +17,10 @@ int tm_save(const tank_mgr_t *m, const char *path) {
     if (!f) return TM_ERR_IO;
 
     int ok = 1;
+    if (m->app_id[0] != '\0') {
+        const char *aa[1] = { m->app_id };
+        ok = put(f, "APP", 1, aa) == 0;
+    }
     for (int i = 0; i < m->count && ok; i++) {
         const tank_t *t = &m->tanks[i];
         char id[16];
@@ -69,7 +73,10 @@ int tm_load(tank_mgr_t *m, const char *path) {
         message_t msg;
         if (msg_parse(line, &msg) < 0) { rc = TM_ERR_FORMAT; break; }
 
-        if (strcmp(msg.cmd, "TANK") == 0 && msg.argc == 2) {
+        if (strcmp(msg.cmd, "APP") == 0 && msg.argc == 1 && tmp.app_id[0] == '\0'
+            && strlen(msg.args[0]) > 0 && strlen(msg.args[0]) < APP_ID_LEN) {
+            memcpy(tmp.app_id, msg.args[0], strlen(msg.args[0]) + 1);
+        } else if (strcmp(msg.cmd, "TANK") == 0 && msg.argc == 2) {
             int id;
             if (to_int(msg.args[0], 1, 1000000, &id) < 0 || !tm_valid_name(msg.args[1])
                 || tmp.count >= MAX_TANKS || tm_find(&tmp, id)) { rc = TM_ERR_FORMAT; break; }

@@ -3,6 +3,7 @@
 #include "controller/tank_mgr.h"
 
 /* Dinh dang file (moi dong dung quy tac CMD|arg|... nhu giao thuc):
+ *   APP|app_id
  *   TANK|id|ten
  *   DEV|id|LOAI|ip|port|token       (thuoc ho TANK ngay phia tren)
  */
