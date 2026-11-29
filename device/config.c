@@ -1,4 +1,5 @@
 #include "device/config.h"
+#include "common/params.h"
 #include "common/protocol.h"
 #include "common/randutil.h"
 #include <stdio.h>
@@ -28,15 +29,17 @@ int config_parse(int argc, char **argv, device_config_t *cfg) {
     memset(cfg, 0, sizeof(*cfg));
     cfg->tcp_port = 0;
     cfg->udp_port = SCAN_PORT;
+    cfg->speed = 1.0;
 
     optind = 1;
     opterr = 0;
     int opt;
-    while ((opt = getopt(argc, argv, "t:i:p:u:w:")) != -1) {
+    while ((opt = getopt(argc, argv, "t:i:p:u:w:s:")) != -1) {
         switch (opt) {
         case 't': type_s = optarg; break;
         case 'i': id = optarg; break;
         case 'w': pw = optarg; break;
+        case 's': if (params_parse_number(optarg, 0.01, 100000.0, &cfg->speed) < 0) return -1; break;
         case 'p': if (parse_int(optarg, 0, 65535, &cfg->tcp_port) < 0) return -1; break;
         case 'u': if (parse_int(optarg, 1, 65535, &cfg->udp_port) < 0) return -1; break;
         default:  return -1;
@@ -61,5 +64,6 @@ void config_usage(const char *prog) {
         "  -i  ID thiet bi (mac dinh: tu sinh ngau nhien)\n"
         "  -p  cong TCP (mac dinh 0 = tu chon)\n"
         "  -u  cong UDP nhan lenh quet (mac dinh %d)\n"
-        "  -w  mat khau (mac dinh %s)\n", prog, SCAN_PORT, DEFAULT_PASSWORD);
+        "  -w  mat khau (mac dinh %s)\n"
+        "  -s  he so tang toc thoi gian bom (mac dinh 1, vd 60 = 1 gio mo phong moi giay)\n", prog, SCAN_PORT, DEFAULT_PASSWORD);
 }
