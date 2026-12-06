@@ -19,6 +19,7 @@
  * SETAERATOR|app_id|token|C|HH:MM-HH:MM,..-> OK          (aerator, "" = khong lich)
  * SETPH|app_id|token|Wca|pHmin            -> OK          (ph)
  * SETFEEDER|app_id|token|Wf|HH:MM,..      -> OK          (feeder)
+ * INFO|app_id|token                      -> OK|KEY=VAL|...  (trang thai + thong so + gia tri do)
  *
  * Moi lenh dieu khien (tru CONNECT) phai co app_id va token dung cua app do. */
 #define CMD_CONNECT        "CONNECT"
@@ -30,6 +31,7 @@
 #define CMD_SETAERATOR     "SETAERATOR"
 #define CMD_SETPH          "SETPH"
 #define CMD_SETFEEDER      "SETFEEDER"
+#define CMD_INFO           "INFO"
 
 #define CMD_OK             "OK"
 #define CMD_ERR            "ERR"     /* ERR|code */
