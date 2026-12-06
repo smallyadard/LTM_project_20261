@@ -73,3 +73,38 @@ int params_parse_number(const char *s, double lo, double hi, double *out) {
     *out = v;
     return 0;
 }
+
+int params_format_hhmm(int minute, char *out, size_t n) {
+    if (minute < 0 || minute >= MINUTES_PER_DAY || n < 6) return -1;
+    snprintf(out, n, "%02d:%02d", minute / 60, minute % 60);
+    return 0;
+}
+
+int params_format_ranges(const aerator_params_t *a, char *out, size_t n) {
+    size_t pos = 0;
+    if (n == 0) return -1;
+    out[0] = '\0';
+    for (int i = 0; i < a->range_count && i < MAX_SCHEDULES; i++) {
+        char s[6], e[6];
+        if (params_format_hhmm(a->ranges[i].start_min, s, sizeof s) < 0 ||
+            params_format_hhmm(a->ranges[i].end_min, e, sizeof e) < 0) return -1;
+        int w = snprintf(out + pos, n - pos, "%s%s-%s", i ? "," : "", s, e);
+        if (w < 0 || (size_t)w >= n - pos) return -1;
+        pos += (size_t)w;
+    }
+    return 0;
+}
+
+int params_format_times(const feeder_params_t *f, char *out, size_t n) {
+    size_t pos = 0;
+    if (n == 0) return -1;
+    out[0] = '\0';
+    for (int i = 0; i < f->time_count && i < MAX_SCHEDULES; i++) {
+        char t[6];
+        if (params_format_hhmm(f->times[i], t, sizeof t) < 0) return -1;
+        int w = snprintf(out + pos, n - pos, "%s%s", i ? "," : "", t);
+        if (w < 0 || (size_t)w >= n - pos) return -1;
+        pos += (size_t)w;
+    }
+    return 0;
+}
