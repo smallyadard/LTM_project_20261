@@ -15,7 +15,12 @@ typedef struct {
     int           aer_running;  /* quat dang chay (do lich hoac chay truc tiep) */
     double        speed;        /* he so tang toc thoi gian cho bom (mac dinh 1) */
     double        ph_cooldown_s;/* thoi gian cho (giay mo phong) truoc khi duoc phun voi lan nua */
+    void        (*log_fn)(void *ctx, const char *msg);   /* nhan su kien (NULL = khong ghi) */
+    void         *log_ctx;
 } device_rt_t;
+
+/* Gui 1 su kien toi log_fn neu co. */
+void rt_log(device_rt_t *rt, const char *msg);
 
 void device_rt_init(device_rt_t *rt, const device_t *dev, double speed, unsigned seed);
 
