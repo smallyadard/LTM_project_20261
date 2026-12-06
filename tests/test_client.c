@@ -73,6 +73,9 @@ static int t_client_flow(void) {
     const char *ok[2] = { "5", "2" };
     CHECK(dc_send(&d, "appX", CMD_SETPUMP, 2, ok, &r) == DC_OK);
 
+    CHECK(dc_send(&d, "appX", CMD_INFO, 0, NULL, &r) == DC_OK);
+    CHECK(strcmp(r.cmd, CMD_OK) == 0 && r.argc > 0 && strncmp(r.args[0], "STATE=", 6) == 0);
+
     tank_device_t no_token = d;
     no_token.token[0] = '\0';
     CHECK(dc_send(&no_token, "appX", CMD_POWER, 1, on, &r) == DC_ERR_NOTCONN);
