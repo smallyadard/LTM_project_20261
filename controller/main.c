@@ -304,6 +304,67 @@ static void do_direct(void) {
     }
 }
 
+/* ===== Xem thong tin / thong so thiet bi ===== */
+typedef struct { const char *key; const char *label; } info_label_t;
+
+static const info_label_t INFO_LABELS[] = {
+    { "STATE",   "Trang thai" },
+    { "SAL",     "Nong do muoi (ppt)" },
+    { "O2",      "Oxi hoa tan (mg/L)" },
+    { "PH",      "Do pH" },
+    { "V",       "Luu luong V (m3/h)" },
+    { "T",       "Thoi gian bom T (h)" },
+    { "RUN_H",   "Da bom trong lan nay (h)" },
+    { "VOL",     "Tong the tich da bom (m3)" },
+    { "RUN",     "Dang chay" },
+    { "MANUAL",  "Chay truc tiep" },
+    { "RPM",     "Toc do quay C (vong/phut)" },
+    { "SCHED",   "Lich chay quat" },
+    { "WCA",     "Luong voi moi lan Wca (kg)" },
+    { "PHMIN",   "Nguong pH toi thieu" },
+    { "DOSES",   "So lan phun voi" },
+    { "LIME_KG", "Tong voi da phun (kg)" },
+    { "WF",      "Luong thuc an Wf (kg)" },
+    { "TIMES",   "Lich cho an" },
+    { "FED_N",   "So lan cho an" },
+    { "FED_KG",  "Tong thuc an da cho (kg)" },
+};
+
+static const char *info_label(const char *key) {
+    for (size_t i = 0; i < sizeof INFO_LABELS / sizeof INFO_LABELS[0]; i++)
+        if (strcmp(INFO_LABELS[i].key, key) == 0) return INFO_LABELS[i].label;
+    return key;
+}
+
+static void print_info(const tank_device_t *d, const message_t *r) {
+    printf("Thong tin '%s' (%s):\n", d->id, device_type_to_str(d->type));
+    for (int i = 0; i < r->argc; i++) {
+        char key[32];
+        const char *eq = strchr(r->args[i], '=');
+        if (!eq) continue;
+        size_t kl = (size_t)(eq - r->args[i]);
+        if (kl >= sizeof key) continue;
+        memcpy(key, r->args[i], kl);
+        key[kl] = '\0';
+        const char *val = eq + 1;
+
+        if (strcmp(key, "RUN") == 0 || strcmp(key, "MANUAL") == 0) val = (val[0] == '1') ? "co" : "khong";
+        else if (strcmp(key, "SCHED") == 0 || strcmp(key, "TIMES") == 0)
+            val = val[0] ? val : "(khong co)";
+
+        printf("  %-28s %s\n", info_label(key), val);
+    }
+}
+
+static void do_info(void) {
+    tank_device_t *d = pick_device();
+    if (!d) return;
+    message_t resp;
+    int rc = dc_send(d, mgr.app_id, CMD_INFO, 0, NULL, &resp);
+    if (rc == DC_OK) print_info(d, &resp);
+    else print_dc_error(rc, &resp);
+}
+
 int main(void) {
     tm_init(&mgr);
     /* [commit 10] DOC FILE: bat dau */
@@ -325,7 +386,7 @@ int main(void) {
                "1. Danh sach ho\n2. Them ho\n3. Doi ten ho\n4. Xoa ho\n5. Xem thiet bi trong ho\n"
                "6. Quet va them thiet bi vao ho\n7. Ket noi thiet bi\n8. Doi mat khau thiet bi\n"
                "9. Bat/tat thiet bi\n10. Thiet lap thong so thiet bi\n11. Dieu khien truc tiep (quat, cho an)\n"
-               "0. Thoat\n");
+               "12. Xem thong tin va thong so thiet bi\n0. Thoat\n");
         int choice;
         if (ask_int("Chon: ", &choice) < 0) break;                   /* EOF */
         switch (choice) {
@@ -340,6 +401,7 @@ int main(void) {
         case 9:  do_power(); break;
         case 10: do_params(); break;
         case 11: do_direct(); break;
+        case 12: do_info(); break;
         case 0:  return 0;
         default: printf("Lua chon khong hop le.\n");
         }
