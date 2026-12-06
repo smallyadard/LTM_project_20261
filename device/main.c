@@ -4,6 +4,7 @@
 #include "common/linebuf.h"
 #include "common/protocol.h"
 #include "device/config.h"
+#include "device/devlog.h"
 #include "device/handler.h"
 #include "device/runtime.h"
 #include "device/scan_listener.h"
@@ -12,6 +13,7 @@
 static device_config_t cfg;
 static device_rt_t     rt;
 static server_t        srv;
+static devlog_t        dlog;
 
 static void on_scan_readable(int fd, void *user) {
     (void)user;
@@ -59,8 +61,18 @@ int main(int argc, char **argv) {
 
     device_rt_init(&rt, &cfg.dev, cfg.speed, (unsigned)time(NULL) ^ (unsigned)getpid());
 
-    printf("[%s] %s | TCP %d | scan UDP %d | speed x%g\n", cfg.dev.base.id,
-           device_type_to_str(cfg.dev.base.type), srv.port, cfg.udp_port, cfg.speed);
+    /* Nhat ky: moi su kien (lenh, lich, bom, pH, cho an) ghi vao <log_dir>/<ID>.log */
+    if (devlog_open(&dlog, cfg.log_dir, cfg.dev.base.id) < 0) {
+        perror("devlog_open");
+        return 1;
+    }
+    rt.log_fn = devlog_sink;
+    rt.log_ctx = &dlog;
+    rt_log(&rt, "KHOI DONG");
+
+    printf("[%s] %s | TCP %d | scan UDP %d | speed x%g | log %s/%s.log\n", cfg.dev.base.id,
+           device_type_to_str(cfg.dev.base.type), srv.port, cfg.udp_port, cfg.speed,
+           cfg.log_dir, cfg.dev.base.id);
     fflush(stdout);
 
     /* Vong lap chinh: nhan lenh va, moi giay thuc, cho mo phong troi them 1 buoc (lich + bom + pH). */
